@@ -80,7 +80,7 @@ document.getElementById("buscarBtn");
 button.addEventListener('mouseenter', () => {
 
     button.innerText =
-    '🥊 Buscar Gimnasios';
+    '🥊 Buscar Gimnasios 🥊';
 
 });
 
