@@ -304,3 +304,79 @@ html{
 
     line-height:1.6;
 }
+.discipline-card{
+
+    position:relative;
+
+    overflow:hidden;
+
+    background:#131313;
+
+    border-radius:24px;
+
+    padding:35px;
+
+    border:1px solid #1f1f1f;
+
+    transition:.4s;
+}
+.discipline-card::before{
+
+    content:"";
+
+    position:absolute;
+
+    inset:0;
+
+    background-size:cover;
+    background-position:center;
+
+    opacity:.55;
+
+    transition:.4s;
+}
+.discipline-card:hover::before{
+
+    opacity:.22;
+
+    transform:scale(1.05);
+}
+.discipline-card>*{
+
+    position:relative;
+
+    z-index:2;
+}
+.muaythai::before{
+
+    background-image:url("images/muaythai.jpg");
+}
+
+.bjj::before{
+
+    background-image:url("images/bjj.jpg");
+}
+.mma::before{
+
+    background-image:url("images/mma.jpg");
+}
+.boxeo::before{
+
+    background-image:url("images/boxeo.jpg");
+}
+.kickboxing::before{
+
+    background-image:url("images/kickboxing.jpg");
+}
+.judo::before{
+
+    background-image:url("images/judo.jpg");
+}
+.lucha::before{
+
+    background-image:url("images/lucha.jpg");
+}
+.grappling::before{
+
+    background-image:url("images/grappling.jpg");
+}
