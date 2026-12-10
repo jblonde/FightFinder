@@ -97,18 +97,15 @@ p{
     display:flex;
     flex-direction:column;
 
-    gap:15px;
+    gap:25px;
 }
 
 .input-group{
 
-    background:#161616;
-
-    padding:18px 22px;
-
-    border-radius:14px;
-
-    transition:.3s;
+    display:flex;
+    flex-direction:column;
+    border:1px solid #1f1f1f;
+    gap:12px;
 }
 
 .input-group:hover{
@@ -124,7 +121,7 @@ select{
 
     width:100%;
 
-    background:none;
+    background:transparent;
 
     border:none;
 
@@ -137,13 +134,20 @@ select{
     cursor:pointer;
 }
 
+select option{
+
+    background:#1b1b1b;
+    color:white;
+}
+
+
 /* ===================================
    BOTON
 =================================== */
 
 button{
 
-    margin-top:8px;
+    margin-top:10px;
 
     padding:18px;
 
@@ -379,4 +383,54 @@ html{
 .grappling::before{
 
     background-image:url("images/grappling.jpg");
+}
+
+.input-group label{
+
+    color:#ff5c00;
+
+    font-size:.75rem;
+
+    font-weight:700;
+
+    letter-spacing:2px;
+
+    text-transform:uppercase;
+
+    opacity:.9;
+
+    margin-left:2px;
+}
+.discipline-link{
+
+    display:inline-block;
+
+    margin-top:15px;
+
+    color:#ff5c00;
+
+    text-decoration:none;
+
+    font-weight:600;
+}
+.discipline-link:hover{
+
+    color:#ff8a3c;
+}
+.discipline-card{
+
+    opacity:0;
+
+    transform:translateY(40px);
+
+    transition:
+        opacity .8s ease,
+        transform .8s ease;
+}
+
+.discipline-card.show{
+
+    opacity:1;
+
+    transform:translateY(0);
 }
