@@ -41,7 +41,7 @@
 
                         <label>📍 Ubicación</label>
 
-                        <select>
+                        <select id="ciudad">
                             <option>Barcelona</option>
                             <option>Madrid</option>
                             <option>Valencia</option>
@@ -55,7 +55,7 @@
                     <div class="input-group">
 
                         <label>🥊 Disciplina</label>
-                        <select>
+                        <select id="disciplina">
                             <option>Muay Thai</option>
                             <option>BJJ</option>
                             <option>MMA</option>
@@ -72,7 +72,7 @@
                     <div class="input-group">
 
                         <label>🕒 Horario</label>
-                        <select>
+                        <select id="horario">
                             <option>Mañana</option>
                             <option>Tarde</option>
                             <option>Noche</option>
@@ -80,9 +80,11 @@
 
                     </div>
 
-                    <button>
+                    <button id="buscarBtn">
                         Buscar Gimnasios
                     </button>
+
+
                     <div class="scroll-indicator">
 
                         <span></span>
@@ -273,6 +275,14 @@
                 </div>
 
             </section>
+
+                <section class="resultados">
+
+                    <h2>Gimnasios encontrados</h2>
+
+                    <div id="resultados-container"></div>
+
+                </section>
 
     <script src="script.js"></script>
 

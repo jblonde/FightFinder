@@ -434,3 +434,54 @@ html{
 
     transform:translateY(0);
 }
+.resultados{
+
+    padding:120px 10%;
+
+    background:#090909;
+}
+.resultados h2{
+
+    text-align:center;
+
+    margin-bottom:50px;
+
+    font-size:3rem;
+}
+#resultados-container{
+
+    display:grid;
+
+    grid-template-columns:
+    repeat(auto-fit,minmax(320px,1fr));
+
+    gap:25px;
+}
+.resultado-card{
+
+    background:#151515;
+
+    padding:25px;
+
+    border-radius:18px;
+
+    border:1px solid #252525;
+
+    transition:.3s;
+}
+.resultado-card:hover{
+
+    transform:translateY(-5px);
+
+    border-color:#ff5c00;
+}
+.resultado-card h3{
+
+    color:#ff5c00;
+
+    margin-bottom:12px;
+}
+.resultado-card p{
+
+    margin-bottom:8px;
+}
