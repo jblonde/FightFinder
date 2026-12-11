@@ -217,3 +217,67 @@ function mostrarResultados(lista) {
     });
 
 }
+
+/* ==========================
+    CONSTRASEÑA ADVERTISMENT
+========================== */
+
+const form =
+document.getElementById("registroGym");
+
+form.addEventListener("submit",(e)=>{
+
+    const password =
+    document.getElementById("password").value;
+
+    const confirmPassword =
+    document.getElementById("confirmPassword").value;
+
+    const mensaje =
+    document.getElementById("passwordMessage");
+
+    const regex =
+    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
+
+    if(!regex.test(password)){
+
+        e.preventDefault();
+
+        mensaje.className =
+        "password-error";
+
+        mensaje.innerHTML = `
+        ❌ La contraseña debe tener al menos:
+        <br>
+        • 8 caracteres
+        <br>
+        • 1 mayúscula
+        <br>
+        • 1 minúscula
+        <br>
+        • 1 número
+        `;
+
+        return;
+    }
+
+    if(password !== confirmPassword){
+
+        e.preventDefault();
+
+        mensaje.className =
+        "password-error";
+
+        mensaje.innerHTML =
+        "❌ Las contraseñas no coinciden.";
+
+        return;
+    }
+
+    mensaje.className =
+    "password-success";
+
+    mensaje.innerHTML =
+    "✅ Contraseña válida.";
+
+});

@@ -28,7 +28,6 @@ body{
 .hero-left{
 
     width:55%;
-
     display:flex;
     justify-content:center;
     align-items:center;
@@ -65,7 +64,7 @@ body{
 h1{
 
     font-size:4rem;
-
+    margin-top: 75px;
     line-height:1;
 
     margin-bottom:25px;
@@ -489,4 +488,150 @@ html{
 .resultado-card p{
 
     margin-bottom:8px;
+}
+
+.navbar{
+
+    position:fixed;
+
+    top:0;
+    left:0;
+
+    width:100%;
+
+    padding:20px 60px;
+
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+
+    background:rgba(0,0,0,.0020);
+
+    backdrop-filter:blur(12px);
+
+    z-index:1000;
+}
+.nav-logo{
+
+    color:#ff5c00;
+
+    font-size:1.4rem;
+
+    font-weight:700;
+}
+.nav-links{
+
+    display:flex;
+
+    gap:30px;
+}
+.nav-links a{
+
+    color:white;
+
+    text-decoration:none;
+
+    transition:.3s;
+}
+.nav-links a:hover{
+
+    color:#ff5c00;
+}
+.registro-btn{
+
+    background:#ff5c00;
+
+    padding:12px 18px;
+
+    border-radius:10px;
+}
+.registro-btn:hover{
+
+    color:white !important;
+
+    transform:translateY(-2px);
+}
+
+html{
+
+    scroll-behavior:smooth;
+}
+
+.registro{
+
+    padding:120px 10%;
+
+    background:#090909;
+}
+.registro-container{
+
+    max-width:800px;
+
+    margin:auto;
+}
+.registro-container h2{
+
+    text-align:center;
+
+    font-size:3rem;
+
+    margin-bottom:20px;
+}
+.registro-container p{
+
+    text-align:center;
+
+    margin-bottom:50px;
+
+    color:#c0c0c0;
+}
+#registroGym{
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:20px;
+}
+#registroGym input,
+#registroGym textarea{
+
+    background:#151515;
+
+    color:white;
+
+    border:1px solid #252525;
+
+    padding:18px;
+
+    border-radius:14px;
+
+    font-size:1rem;
+}
+#registroGym textarea{
+
+    min-height:140px;
+
+    resize:vertical;
+}
+.parrafo-registro
+{
+    margin-left: 200px;
+}
+#passwordMessage{
+
+    margin-top:10px;
+
+    font-size:.95rem;
+
+    color:#ff5c00;
+}
+.password-error{
+
+    color:#ff4d4d;
+}
+
+.password-success{
+
+    color:#6cff6c;
 }

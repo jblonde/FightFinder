@@ -20,10 +20,6 @@
 
             <div class="hero-content">
 
-                <div class="logo">
-                    🥊 FightFinder
-                </div>
-
                 <h1>
                     Encuentra tu
                     gimnasio ideal.
@@ -100,7 +96,7 @@
         <div class="hero-right"></div>
 
     </div>
-                <section class="disciplines">
+                <section id="disciplinas" class="disciplines">
 
             <h2>Explora disciplinas</h2>
 
@@ -284,8 +280,87 @@
 
                 </section>
 
+                <section id="registro" class="registro">
+
+                    <div class="registro-container">
+
+                        <h2>🏢 Registro de Gimnasios</h2>
+
+                        <p class="parrafo-registro">
+                            Registra tu gimnasio en FightFinder
+                            para aparecer en los resultados de búsqueda.
+                        </p>
+
+                        <form id="registroGym">
+
+                            <input
+                                type="text"
+                                placeholder="Nombre del gimnasio"
+                                required>
+
+                            <input
+                                type="email"
+                                placeholder="Correo electrónico"
+                                required>
+
+                            <input
+                                type="tel"
+                                placeholder="Teléfono"
+                                required>
+
+                            <input
+                                type="text"
+                                placeholder="Dirección"
+                                required>
+
+                            <textarea
+                                placeholder="Descripción del gimnasio"></textarea>
+
+                                <input type="password"
+                                id="password"
+                                placeholder="Contraseña"
+                                required>
+
+                            <input
+                                type="password"
+                                id="confirmPassword"
+                                placeholder="Confirmar contraseña"
+                                required>
+
+                            <div id="passwordMessage"></div>
+
+                            <button type="submit">
+                                Crear Cuenta
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </section>
+
     <script src="script.js"></script>
 
 </body>
+        <nav class="navbar">
+
+            <div class="nav-logo">
+                🥊 FightFinder
+            </div>
+
+                <div class="nav-links">
+
+                    <a href="#disciplinas">
+                        Disciplinas
+                    </a>
+
+                    <a class="registro-btn"
+                        href="#registro"> Registrar Gimnasio
+                    </a>
+
+            </div>  
+
+        </nav>
+
 
 </html>
