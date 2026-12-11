@@ -1,0 +1,57 @@
+body{
+
+    background:#0b0b0b;
+    color:white;
+}
+.dashboard{
+
+    display:flex;
+
+    min-height:100vh;
+}
+.sidebar{
+
+    width:280px;
+
+    background:#111;
+
+    padding:40px 25px;
+
+    border-right:1px solid #222;
+}
+.sidebar h2{
+
+    color:#ff5c00;
+
+    margin-bottom:50px;
+}
+.sidebar ul{
+
+    list-style:none;
+}
+.sidebar li{
+
+    padding:18px;
+
+    border-radius:12px;
+
+    margin-bottom:10px;
+
+    cursor:pointer;
+
+    transition:.3s;
+}
+.sidebar li:hover{
+
+    background:#1b1b1b;
+}
+.active{
+
+    background:#ff5c00;
+}
+.content{
+
+    flex:1;
+
+    padding:60px;
+}
