@@ -10,11 +10,17 @@
         <ul>
 
             <li class="active">
-                📋 Información
+                <a href="#informacion"
+                class="sidebar-link"
+                data-section="informacion">
+                    📋 Información
+                </a>
             </li>
 
             <li>
-                <a href="#clases" class="sidebar-link">
+                <a href="#clases"
+                class="sidebar-link"
+                data-section="clases">
                     🥊 Clases
                 </a>
             </li>
@@ -37,7 +43,147 @@
     </aside>
 
     <main class="content">
+        <!-- ==================================
+     INFORMACIÓN DEL GIMNASIO
+================================== -->
 
+<section id="informacion" class="dashboard-section">
+
+    <h1>🏢 Información del gimnasio</h1>
+
+    <p>
+        Completa los datos de tu centro para que
+        los usuarios puedan encontrarte en FightFinder.
+    </p>
+
+    <div class="dashboard-card">
+
+        <form id="formInformacion">
+
+            <div class="form-group">
+
+                <label for="nombreGym">
+                    Nombre del gimnasio
+                </label>
+
+                <input
+                    type="text"
+                    id="nombreGym"
+                    placeholder="Ej: Fight Club Barcelona"
+                    required>
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="emailGym">
+                    Correo electrónico
+                </label>
+
+                <input
+                    type="email"
+                    id="emailGym"
+                    placeholder="contacto@gimnasio.com"
+                    required>
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="telefonoGym">
+                    Teléfono
+                </label>
+
+                <input
+                    type="tel"
+                    id="telefonoGym"
+                    placeholder="Ej: 600 000 000">
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="webGym">
+                    Página web
+                </label>
+
+                <input
+                    type="url"
+                    id="webGym"
+                    placeholder="https://www.tugimnasio.com">
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="direccionGym">
+                    Dirección
+                </label>
+
+                <input
+                    type="text"
+                    id="direccionGym"
+                    placeholder="Calle y número"
+                    required>
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="ciudadGym">
+                    Ciudad
+                </label>
+
+                <input
+                    type="text"
+                    id="ciudadGym"
+                    placeholder="Ej: Barcelona"
+                    required>
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="codigoPostalGym">
+                    Código postal
+                </label>
+
+                <input
+                    type="text"
+                    id="codigoPostalGym"
+                    placeholder="Ej: 08001"
+                    inputmode="numeric"
+                    pattern="[0-9]{5}"
+                    title="Introduce un código postal de 5 dígitos">
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="descripcionGym">
+                    Descripción del gimnasio
+                </label>
+
+                <textarea
+                    id="descripcionGym"
+                    rows="5"
+                    placeholder="Cuéntanos qué hace especial a tu gimnasio..."></textarea>
+
+            </div>
+
+            <button type="submit" class="guardar-clase">
+                💾 Guardar información
+            </button>
+
+            <p id="mensajeInformacion"
+               role="status"
+               aria-live="polite"></p>
+
+        </form>
+
+    </div>
+
+</section>
         <section id="clases" class="dashboard-section">
 
     <h2>🥊 Gestión de clases</h2>
@@ -153,15 +299,6 @@
 </div>
 
 </section>
-
-        <h1>
-            Bienvenido a tu panel
-        </h1>
-
-        <p>
-            Gestiona tu gimnasio desde aquí.
-        </p>
-
     </main>
 
 </div>

@@ -1,7 +1,81 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
 body{
 
     background:#0b0b0b;
     color:white;
+}
+
+/* ==================================
+   INFORMACIÓN DEL GIMNASIO
+================================== */
+
+#informacion {
+    margin-bottom: 60px;
+}
+
+#informacion h1 {
+    font-size: 2rem;
+    margin-bottom: 20px;
+}
+
+#informacion .dashboard-card {
+    margin-top: 30px;
+}
+
+/* CAMPOS DEL FORMULARIO */
+
+#formInformacion input,
+#formInformacion textarea {
+
+    width: 100%;
+
+    padding: 15px;
+
+    background: #1b1b1b;
+
+    color: white;
+
+    border: 1px solid #333;
+
+    border-radius: 12px;
+
+    font-size: 1rem;
+
+    font-family: 'Segoe UI', sans-serif;
+
+    transition: 0.3s;
+}
+
+#formInformacion input:focus,
+#formInformacion textarea:focus {
+
+    outline: none;
+
+    border-color: #ff5c00;
+
+    box-shadow: 0 0 10px rgba(255,92,0,.15);
+}
+
+#formInformacion textarea {
+    resize: vertical;
+    min-height: 120px;
+}
+
+/* MENSAJE DE CONFIRMACIÓN */
+
+#mensajeInformacion {
+
+    margin-top: 20px;
+
+    color: #6cff6c;
+
+    font-weight: 600;
 }
 .dashboard{
 
@@ -304,5 +378,46 @@ body{
     .clase-item {
         flex-direction:column;
         align-items:flex-start;
+    }
+}
+
+/* ==================================
+   NAVEGACIÓN DEL DASHBOARD
+================================== */
+
+.dashboard-section {
+    display: none;
+}
+
+.dashboard-section.section-active {
+    display: block;
+}
+
+/* ELEMENTO ACTIVO DEL MENÚ */
+
+.sidebar li.active {
+    background: #ff5c00;
+}
+
+.sidebar li.active .sidebar-link {
+    color: white;
+}
+
+/* TRANSICIÓN VISUAL */
+
+.dashboard-section.section-active {
+    animation: aparecerSeccion 0.35s ease;
+}
+
+@keyframes aparecerSeccion {
+
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
     }
 }

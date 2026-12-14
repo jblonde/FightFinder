@@ -199,3 +199,188 @@ eliminar.addEventListener("click", () => {
 
 // Mostrar estado inicial
 mostrarClases();
+
+/* ==================================
+   INFORMACIÓN DEL GIMNASIO
+   GUARDADO EN LOCALSTORAGE
+================================== */
+
+// Obtener formulario
+const formInformacion =
+    document.getElementById("formInformacion");
+
+// Obtener mensaje de confirmación
+const mensajeInformacion =
+    document.getElementById("mensajeInformacion");
+
+// Campos del formulario
+const camposGym = [
+    "nombreGym",
+    "emailGym",
+    "telefonoGym",
+    "webGym",
+    "direccionGym",
+    "ciudadGym",
+    "codigoPostalGym",
+    "descripcionGym"
+];
+
+
+/* ==================================
+   RECUPERAR INFORMACIÓN GUARDADA
+================================== */
+
+const informacionGuardada =
+    localStorage.getItem("fightfinder_informacion");
+
+if (informacionGuardada) {
+
+    try {
+
+        const datos = JSON.parse(informacionGuardada);
+
+        camposGym.forEach(campo => {
+
+            const elemento =
+                document.getElementById(campo);
+
+            if (elemento && typeof datos[campo] === "string") {
+
+                elemento.value = datos[campo];
+
+            }
+
+        });
+
+    } catch (error) {
+
+        console.error(
+            "Error al recuperar la información del gimnasio:",
+            error
+        );
+
+    }
+
+}
+
+
+/* ==================================
+   GUARDAR INFORMACIÓN
+================================== */
+
+formInformacion.addEventListener("submit", (e) => {
+
+    e.preventDefault();
+
+    // Comprobar validación del formulario
+    if (!formInformacion.reportValidity()) {
+        return;
+    }
+
+    const datosGym = {};
+
+    // Recoger valores de todos los campos
+    camposGym.forEach(campo => {
+
+        const elemento =
+            document.getElementById(campo);
+
+        datosGym[campo] = elemento.value.trim();
+
+    });
+
+    try {
+
+        // Guardar información
+        localStorage.setItem(
+            "fightfinder_informacion",
+            JSON.stringify(datosGym)
+        );
+
+        // Mostrar confirmación
+        mensajeInformacion.style.color = "#6cff6c";
+
+        mensajeInformacion.textContent =
+            "✅ Información del gimnasio guardada correctamente.";
+
+    } catch (error) {
+
+        mensajeInformacion.style.color = "#ff4d4d";
+
+        mensajeInformacion.textContent =
+            "❌ No se ha podido guardar la información.";
+
+        console.error(error);
+
+    }
+
+});
+
+/* ==================================
+   NAVEGACIÓN DEL DASHBOARD
+================================== */
+
+const enlacesDashboard =
+    document.querySelectorAll(".sidebar-link[data-section]");
+
+const seccionesDashboard =
+    document.querySelectorAll(".dashboard-section");
+
+function mostrarSeccion(idSeccion) {
+
+    // Ocultar todas las secciones
+    seccionesDashboard.forEach(seccion => {
+
+        seccion.classList.remove("section-active");
+
+    });
+
+    // Buscar la sección seleccionada
+    const seccionActiva =
+        document.getElementById(idSeccion);
+
+    if (!seccionActiva) {
+        return;
+    }
+
+    // Mostrar sección
+    seccionActiva.classList.add("section-active");
+
+    // Actualizar menú lateral
+    enlacesDashboard.forEach(enlace => {
+
+        const activo =
+            enlace.dataset.section === idSeccion;
+
+        enlace.parentElement.classList.toggle(
+            "active",
+            activo
+        );
+
+        if (activo) {
+            enlace.setAttribute("aria-current", "page");
+        } else {
+            enlace.removeAttribute("aria-current");
+        }
+
+    });
+
+}
+
+// Detectar clics en el menú
+enlacesDashboard.forEach(enlace => {
+
+    enlace.addEventListener("click", (e) => {
+
+        e.preventDefault();
+
+        const idSeccion = enlace.dataset.section;
+
+        mostrarSeccion(idSeccion);
+
+    });
+
+});
+
+// Mostrar Información al abrir el dashboard
+mostrarSeccion("informacion");
