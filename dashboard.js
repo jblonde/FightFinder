@@ -384,3 +384,184 @@ enlacesDashboard.forEach(enlace => {
 
 // Mostrar Información al abrir el dashboard
 mostrarSeccion("informacion");
+
+/* ==================================
+   MAPA INTERACTIVO DEL GIMNASIO
+================================== */
+
+const mapaGym = L.map("mapaGym").setView(
+    [41.3874, 2.1686],
+    13
+);
+
+// Cargar mapa
+L.tileLayer(
+    "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+    {
+        maxZoom: 19,
+        subdomains: "abcd",
+        attribution:
+            '&copy; OpenStreetMap contributors &copy; CARTO'
+    }
+).addTo(mapaGym);
+
+// Marcador inicial en Barcelona
+const marcadorGym = L.marker(
+    [41.3874, 2.1686],
+    {
+        draggable: true
+    }
+).addTo(mapaGym);
+
+// Corregir dimensiones cuando se muestra la sección
+const enlaceUbicacion = document.querySelector(
+    '[data-section="ubicacion"]'
+);
+
+if (enlaceUbicacion) {
+
+    enlaceUbicacion.addEventListener("click", () => {
+
+        setTimeout(() => {
+            mapaGym.invalidateSize();
+        }, 100);
+
+    });
+
+}
+
+/* ==================================
+   GALERÍA DEL GIMNASIO
+================================== */
+
+const inputGaleria =
+    document.getElementById("imagenesGym");
+
+const galeriaPreview =
+    document.getElementById("galeriaPreview");
+
+const mensajeGaleria =
+    document.getElementById("mensajeGaleria");
+
+const MAX_IMAGEN = 5 * 1024 * 1024;
+
+const tiposPermitidos = [
+    "image/jpeg",
+    "image/png",
+    "image/webp"
+];
+
+const imagenesGaleria = [];
+
+
+/* ==================================
+   SELECCIONAR FOTOGRAFÍAS
+================================== */
+
+inputGaleria.addEventListener("change", (e) => {
+
+    const archivos = Array.from(e.target.files);
+
+    let agregadas = 0;
+    let rechazadas = 0;
+
+    archivos.forEach(archivo => {
+
+        if (
+            !tiposPermitidos.includes(archivo.type) ||
+            archivo.size > MAX_IMAGEN
+        ) {
+
+            rechazadas++;
+            return;
+
+        }
+
+        const url = URL.createObjectURL(archivo);
+
+        imagenesGaleria.push({
+            archivo,
+            url
+        });
+
+        agregadas++;
+
+    });
+
+    mostrarGaleria();
+
+    mensajeGaleria.textContent =
+        `${agregadas} fotografía(s) añadida(s) a la vista previa.` +
+        (rechazadas
+            ? ` ${rechazadas} rechazada(s) por formato o tamaño.`
+            : "");
+
+    // Permitir seleccionar otra vez el mismo archivo
+    inputGaleria.value = "";
+
+});
+
+
+/* ==================================
+   MOSTRAR FOTOGRAFÍAS
+================================== */
+
+/* ==================================
+   MOSTRAR Y ELIMINAR FOTOGRAFÍAS
+================================== */
+
+function mostrarGaleria() {
+
+    galeriaPreview.innerHTML = "";
+
+    imagenesGaleria.forEach((imagen, index) => {
+
+        // Crear tarjeta
+        const tarjeta = document.createElement("div");
+        tarjeta.className = "galeria-item";
+
+        // Crear imagen
+        const foto = document.createElement("img");
+
+        foto.src = imagen.url;
+        foto.alt = imagen.archivo.name;
+
+        // Crear botón eliminar
+        const botonEliminar = document.createElement("button");
+
+        botonEliminar.type = "button";
+        botonEliminar.className = "eliminar-foto";
+        botonEliminar.textContent = "✕";
+        botonEliminar.setAttribute(
+            "aria-label",
+            `Eliminar fotografía ${imagen.archivo.name}`
+        );
+
+        // Evento eliminar
+        botonEliminar.addEventListener("click", () => {
+
+            // Liberar memoria de la imagen
+            URL.revokeObjectURL(imagen.url);
+
+            // Eliminar fotografía del array
+            imagenesGaleria.splice(index, 1);
+
+            // Actualizar galería
+            mostrarGaleria();
+
+            // Mensaje de confirmación
+            mensajeGaleria.textContent =
+                "✅ Fotografía eliminada correctamente.";
+
+        });
+
+        // Añadir elementos a la tarjeta
+        tarjeta.appendChild(foto);
+        tarjeta.appendChild(botonEliminar);
+
+        // Añadir tarjeta a la galería
+        galeriaPreview.appendChild(tarjeta);
+
+    });
+
+}

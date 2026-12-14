@@ -1,4 +1,5 @@
 <body>
+
 <link rel="stylesheet" href="dashboard.css">
 <div class="dashboard">
 
@@ -25,14 +26,21 @@
                 </a>
             </li>
 
-
             <li>
-                📍 Ubicación
+                    <a href="#ubicacion"
+                    class="sidebar-link"
+                    data-section="ubicacion">
+                        📍 Ubicación
+                    </a>
             </li>
 
-            <li>
+        <li>
+            <a href="#galeria"
+            class="sidebar-link"
+            data-section="galeria">
                 🖼️ Galería
-            </li>
+            </a>
+        </li>
 
             <li>
                 ⚙️ Ajustes
@@ -43,7 +51,39 @@
     </aside>
 
     <main class="content">
-        <!-- ==================================
+
+<!-- ==================================
+     UBICACIÓN DEL GIMNASIO
+================================== -->
+
+<section id="ubicacion" class="dashboard-section">
+
+    <h2>📍 Ubicación del gimnasio</h2>
+
+    <p>
+        Configura la ubicación exacta de tu gimnasio
+        para que los usuarios puedan encontrarte.
+    </p>
+
+    <div class="dashboard-card">
+
+        <h3>Localización</h3>
+
+        <p>
+            Aquí podrás visualizar tu gimnasio
+            en un mapa interactivo.
+        </p>
+
+        <div class="mapa-container">
+
+        <div id="mapaGym"></div>
+
+</div>
+
+    </div>
+
+</section>
+<!-- ==================================
      INFORMACIÓN DEL GIMNASIO
 ================================== -->
 
@@ -299,8 +339,65 @@
 </div>
 
 </section>
+<!-- ==================================
+     GALERÍA DEL GIMNASIO
+================================== -->
+
+<section id="galeria" class="dashboard-section">
+
+    <h2>🖼️ Galería del gimnasio</h2>
+
+    <p>
+        Muestra tus instalaciones, zonas de entrenamiento
+        y el ambiente de tu gimnasio.
+    </p>
+
+    <div class="dashboard-card">
+
+        <h3>Fotografías del gimnasio</h3>
+
+        <p>
+            Añade imágenes para que los usuarios
+            conozcan mejor tu centro.
+        </p>
+
+        <div class="galeria-upload">
+
+            <label for="imagenesGym" class="upload-label">
+                📸 Seleccionar fotografías
+            </label>
+
+            <input
+                type="file"
+                id="imagenesGym"
+                accept="image/jpeg,image/png,image/webp"
+                multiple
+                hidden>
+
+            <p>
+                Formatos permitidos: JPG, PNG y WEBP.
+                Máximo 5 MB por fotografía.
+            </p>
+
+        </div>
+
+        <h3>Vista previa</h3>
+
+        <div id="galeriaPreview" class="galeria-grid"></div>
+
+        <p id="mensajeGaleria"
+           role="status"
+           aria-live="polite"></p>
+
+    </div>
+
+</section>
     </main>
 
 </div>
+<link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="dashboard.js"></script>
 </body>
