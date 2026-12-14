@@ -457,47 +457,92 @@ const imagenesGaleria = [];
 /* ==================================
    SELECCIONAR FOTOGRAFÍAS
 ================================== */
+/* ==================================
+   SUBIR FOTOGRAFÍAS A INDEXEDDB
+================================== */
 
-inputGaleria.addEventListener("change", (e) => {
+inputGaleria.addEventListener("change", async (e) => {
 
     const archivos = Array.from(e.target.files);
 
     let agregadas = 0;
     let rechazadas = 0;
+    let errores = 0;
 
-    archivos.forEach(archivo => {
+    // Limpiar el input para permitir
+    // seleccionar nuevamente la misma foto
+    inputGaleria.value = "";
 
+    // Recorrer las fotografías seleccionadas
+    for (const archivo of archivos) {
+
+        // Comprobar formato y tamaño
         if (
             !tiposPermitidos.includes(archivo.type) ||
             archivo.size > MAX_IMAGEN
         ) {
-
             rechazadas++;
-            return;
+            continue;
+        }
+
+        try {
+
+            // Guardar fotografía en IndexedDB
+            // y esperar a recibir su identificador
+            const idGenerado = await guardarFotoDB(archivo);
+
+            // Crear URL para visualizar la fotografía
+            const url = URL.createObjectURL(archivo);
+
+            // Añadir fotografía con su ID
+            imagenesGaleria.push({
+                id: idGenerado,
+                archivo: archivo,
+                url: url
+            });
+
+            agregadas++;
+
+            console.log(
+                "✅ Fotografía guardada con ID:",
+                idGenerado
+            );
+
+        } catch (error) {
+
+            errores++;
+
+            console.error(
+                "❌ Error al guardar fotografía:",
+                error
+            );
 
         }
 
-        const url = URL.createObjectURL(archivo);
+    }
 
-        imagenesGaleria.push({
-            archivo,
-            url
-        });
-
-        agregadas++;
-
-    });
-
+    // Actualizar la galería
     mostrarGaleria();
 
-    mensajeGaleria.textContent =
-        `${agregadas} fotografía(s) añadida(s) a la vista previa.` +
-        (rechazadas
-            ? ` ${rechazadas} rechazada(s) por formato o tamaño.`
-            : "");
+    // Mostrar mensaje de confirmación
+    if (errores > 0) {
 
-    // Permitir seleccionar otra vez el mismo archivo
-    inputGaleria.value = "";
+        mensajeGaleria.style.color = "#ff4d4d";
+
+    } else {
+
+        mensajeGaleria.style.color = "#6cff6c";
+
+    }
+
+    mensajeGaleria.textContent =
+        `${agregadas} fotografía(s) guardada(s) correctamente.` +
+        (rechazadas > 0
+            ? ` ${rechazadas} rechazada(s) por formato o tamaño.`
+            : "") +
+        (errores > 0
+            ? ` ${errores} fotografía(s) no se pudieron guardar.`
+            : "");
 
 });
 
@@ -519,6 +564,16 @@ function mostrarGaleria() {
         // Crear tarjeta
         const tarjeta = document.createElement("div");
         tarjeta.className = "galeria-item";
+    
+        const fotoPrincipal = localStorage.getItem(
+    "fightfinder_foto_principal"
+);
+
+if (String(imagen.id) === fotoPrincipal) {
+
+    tarjeta.classList.add("es-principal");
+
+}
 
         // Crear imagen
         const foto = document.createElement("img");
@@ -537,27 +592,72 @@ function mostrarGaleria() {
             `Eliminar fotografía ${imagen.archivo.name}`
         );
 
-        // Evento eliminar
-        botonEliminar.addEventListener("click", () => {
+botonEliminar.addEventListener("click", async () => {
 
-            // Liberar memoria de la imagen
-            URL.revokeObjectURL(imagen.url);
+    botonEliminar.disabled = true;
 
-            // Eliminar fotografía del array
-            imagenesGaleria.splice(index, 1);
+    try {
 
-            // Actualizar galería
-            mostrarGaleria();
+        // Eliminar de IndexedDB
+        if (imagen.id !== undefined) {
 
-            // Mensaje de confirmación
-            mensajeGaleria.textContent =
-                "✅ Fotografía eliminada correctamente.";
+            await eliminarFotoDB(imagen.id);
 
-        });
+        }
+
+        // Liberar memoria
+        URL.revokeObjectURL(imagen.url);
+
+        // Eliminar del array
+        imagenesGaleria.splice(index, 1);
+
+        // Actualizar galería
+        mostrarGaleria();
+
+        mensajeGaleria.style.color = "#6cff6c";
+
+        mensajeGaleria.textContent =
+            "✅ Fotografía eliminada definitivamente.";
+
+    } catch (error) {
+
+        botonEliminar.disabled = false;
+
+        mensajeGaleria.style.color = "#ff4d4d";
+
+        mensajeGaleria.textContent =
+            "❌ No se ha podido eliminar la fotografía.";
+
+        console.error(error);
+
+    }
+
+});
+
 
         // Añadir elementos a la tarjeta
         tarjeta.appendChild(foto);
         tarjeta.appendChild(botonEliminar);
+// Botón para seleccionar fotografía principal
+const botonPrincipal = document.createElement("button");
+
+botonPrincipal.type = "button";
+botonPrincipal.className = "foto-principal-btn";
+botonPrincipal.textContent = "⭐ Hacer principal";
+
+botonPrincipal.addEventListener("click", () => {
+
+    if (imagen.id === undefined) {
+        mensajeGaleria.textContent =
+            "Espera a que termine de guardarse la fotografía.";
+        return;
+    }
+
+    establecerFotoPrincipal(imagen.id);
+
+});
+
+tarjeta.appendChild(botonPrincipal);
 
         // Añadir tarjeta a la galería
         galeriaPreview.appendChild(tarjeta);
@@ -565,3 +665,387 @@ function mostrarGaleria() {
     });
 
 }
+
+/* ==================================
+   FIGHTFINDER - INDEXEDDB
+   ALMACENAMIENTO DE FOTOGRAFÍAS
+================================== */
+
+// Configuración de la base de datos
+
+const DB_NAME = "FightFinderDB";
+const DB_VERSION = 1;
+const STORE_NAME = "fotografias";
+
+let dbGaleria = null;
+
+
+/* ==================================
+   ABRIR BASE DE DATOS
+================================== */
+
+function abrirBaseDatos() {
+
+    return new Promise((resolve, reject) => {
+
+        const request = indexedDB.open(
+            DB_NAME,
+            DB_VERSION
+        );
+
+        // Crear estructura si no existe
+        request.onupgradeneeded = (event) => {
+
+            const db = event.target.result;
+
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+
+                db.createObjectStore(
+                    STORE_NAME,
+                    {
+                        keyPath: "id",
+                        autoIncrement: true
+                    }
+                );
+
+            }
+
+        };
+
+        // Base de datos abierta correctamente
+        request.onsuccess = (event) => {
+
+            dbGaleria = event.target.result;
+
+            console.log(
+                "✅ FightFinderDB conectada correctamente"
+            );
+
+            resolve(dbGaleria);
+
+        };
+
+        // Error al abrir
+        request.onerror = () => {
+
+            console.error(
+                "❌ Error al abrir IndexedDB:",
+                request.error
+            );
+
+            reject(request.error);
+
+        };
+
+        request.onblocked = () => {
+
+            console.warn(
+                "La base de datos está bloqueada por otra conexión."
+            );
+
+        };
+
+    });
+
+}
+
+
+/* ==================================
+   INICIALIZAR INDEXEDDB
+================================== */
+/* ==================================
+   GUARDAR FOTOGRAFÍA EN INDEXEDDB
+================================== */
+
+function guardarFotoDB(archivo) {
+
+    return new Promise((resolve, reject) => {
+
+        if (!dbGaleria) {
+            reject(new Error("La base de datos no está preparada."));
+            return;
+        }
+
+        const transaction = dbGaleria.transaction(
+            STORE_NAME,
+            "readwrite"
+        );
+
+        const store = transaction.objectStore(STORE_NAME);
+
+        const foto = {
+            nombre: archivo.name,
+            tipo: archivo.type,
+            archivo: archivo,
+            fecha: new Date().toISOString()
+        };
+
+        const request = store.add(foto);
+
+        request.onsuccess = () => {
+            resolve(request.result);
+        };
+
+        request.onerror = () => {
+            reject(request.error);
+        };
+
+    });
+
+}
+/* ==================================
+   RECUPERAR FOTOGRAFÍAS DE INDEXEDDB
+================================== */
+
+function recuperarFotosDB() {
+
+    return new Promise((resolve, reject) => {
+
+        const transaction = dbGaleria.transaction(
+            STORE_NAME,
+            "readonly"
+        );
+
+        const store = transaction.objectStore(STORE_NAME);
+
+        const request = store.getAll();
+
+        request.onsuccess = () => {
+            resolve(request.result);
+        };
+
+        request.onerror = () => {
+            reject(request.error);
+        };
+
+    });
+
+}
+/* ==================================
+   ELIMINAR FOTOGRAFÍA DE INDEXEDDB
+================================== */
+
+function eliminarFotoDB(id) {
+
+    return new Promise((resolve, reject) => {
+
+        const transaction = dbGaleria.transaction(
+            STORE_NAME,
+            "readwrite"
+        );
+
+        const store = transaction.objectStore(STORE_NAME);
+
+        store.delete(id);
+
+        transaction.oncomplete = () => {
+            resolve();
+        };
+
+        transaction.onerror = () => {
+            reject(transaction.error);
+        };
+
+    });
+
+}
+/* ==================================
+   INICIALIZAR Y RECUPERAR GALERÍA
+================================== */
+
+abrirBaseDatos()
+    .then(async () => {
+
+        console.log(
+            "📸 Almacenamiento de fotografías preparado"
+        );
+
+        // Recuperar fotografías guardadas
+        const fotosGuardadas = await recuperarFotosDB();
+
+        // Liberar URLs temporales anteriores
+        imagenesGaleria.forEach(imagen => {
+            URL.revokeObjectURL(imagen.url);
+        });
+
+        // Vaciar array actual
+        imagenesGaleria.length = 0;
+
+        // Recuperar fotografías
+        fotosGuardadas.forEach(foto => {
+
+            const url = URL.createObjectURL(foto.archivo);
+
+            imagenesGaleria.push({
+                id: foto.id,
+                archivo: foto.archivo,
+                url: url
+            });
+
+        });
+
+        // Mostrar fotografías recuperadas
+        mostrarGaleria();
+
+        console.log(
+            `✅ ${fotosGuardadas.length} fotografía(s) recuperada(s)`
+        );
+
+    })
+    .catch(error => {
+
+        console.error(
+            "Error al recuperar fotografías:",
+            error
+        );
+
+    });
+/* ==================================
+   FOTOGRAFÍA PRINCIPAL
+================================== */
+
+function establecerFotoPrincipal(id) {
+
+    localStorage.setItem(
+        "fightfinder_foto_principal",
+        String(id)
+    );
+
+    mostrarGaleria();
+
+    mensajeGaleria.style.color = "#6cff6c";
+
+    mensajeGaleria.textContent =
+        "✅ Fotografía principal actualizada.";
+
+}
+
+/* ==================================
+   AJUSTES FIGHTFINDER
+================================== */
+
+const ajustesNombreGym =
+    document.getElementById("ajustesNombreGym");
+
+const ajustesAnimaciones =
+    document.getElementById("ajustesAnimaciones");
+
+const ajustesNotificaciones =
+    document.getElementById("ajustesNotificaciones");
+
+const mensajeAjustes =
+    document.getElementById("mensajeAjustes");
+
+
+/* ==================================
+   CARGAR PREFERENCIAS
+================================== */
+
+function cargarAjustes() {
+
+    // Recuperar nombre del gimnasio
+    try {
+
+        const datos = JSON.parse(
+            localStorage.getItem("fightfinder_informacion") || "{}"
+        );
+
+        ajustesNombreGym.textContent =
+            datos.nombreGym || "Sin configurar";
+
+    } catch (error) {
+
+        ajustesNombreGym.textContent = "Sin configurar";
+
+    }
+
+    // Recuperar preferencia de animaciones
+    const animacionesGuardadas =
+        localStorage.getItem("fightfinder_animaciones");
+
+    ajustesAnimaciones.checked =
+        animacionesGuardadas !== "false";
+
+    document.body.classList.toggle(
+        "sin-animaciones",
+        !ajustesAnimaciones.checked
+    );
+
+    // Recuperar preferencia de notificaciones
+    ajustesNotificaciones.checked =
+        localStorage.getItem("fightfinder_notificaciones") === "true";
+
+}
+
+
+/* ==================================
+   GUARDAR ANIMACIONES
+================================== */
+
+ajustesAnimaciones.addEventListener("change", () => {
+
+    const activadas = ajustesAnimaciones.checked;
+
+    localStorage.setItem(
+        "fightfinder_animaciones",
+        String(activadas)
+    );
+
+    document.body.classList.toggle(
+        "sin-animaciones",
+        !activadas
+    );
+
+    mensajeAjustes.textContent =
+        "✅ Preferencias de visualización guardadas.";
+
+});
+
+
+/* ==================================
+   GUARDAR NOTIFICACIONES
+================================== */
+
+ajustesNotificaciones.addEventListener("change", () => {
+
+    localStorage.setItem(
+        "fightfinder_notificaciones",
+        String(ajustesNotificaciones.checked)
+    );
+
+    mensajeAjustes.textContent =
+        "✅ Preferencia de notificaciones guardada.";
+
+});
+
+
+/* ==================================
+   ACTUALIZAR NOMBRE DEL GIMNASIO
+================================== */
+
+// Actualizar el nombre cuando se abra Ajustes
+const enlaceAjustes = document.querySelector(
+    '[data-section="ajustes"]'
+);
+
+enlaceAjustes.addEventListener("click", () => {
+
+    cargarAjustes();
+
+});
+
+// Cargar preferencias al iniciar
+cargarAjustes();
+
+/* ==================================
+   EDITAR INFORMACIÓN DESDE AJUSTES
+================================== */
+
+const editarInformacionGym =
+    document.getElementById("editarInformacionGym");
+
+editarInformacionGym.addEventListener("click", () => {
+
+    mostrarSeccion("informacion");
+
+});

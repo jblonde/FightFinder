@@ -43,8 +43,13 @@
         </li>
 
             <li>
-                ⚙️ Ajustes
+                <a href="#ajustes"
+                class="sidebar-link"
+                data-section="ajustes">
+                    ⚙️ Ajustes
+                </a>
             </li>
+
 
         </ul>
 
@@ -390,6 +395,120 @@
            aria-live="polite"></p>
 
     </div>
+
+</section>
+<!-- ==================================
+     AJUSTES DEL DASHBOARD
+================================== -->
+
+<section id="ajustes" class="dashboard-section">
+
+    <h2>⚙️ Ajustes</h2>
+
+    <p>
+        Personaliza tu experiencia en FightFinder.
+    </p>
+
+    <div class="dashboard-card">
+
+        <h3>🏢 Mi gimnasio</h3>
+
+        <div class="ajustes-bloque">
+
+    <div>
+        <span>Nombre del gimnasio</span>
+
+        <h3 id="ajustesNombreGym">
+            Sin configurar
+        </h3>
+    </div>
+
+    <button type="button" id="editarInformacionGym">
+        ✏️ Editar información
+    </button>
+
+</div>
+    </div>
+
+    <div class="dashboard-card ajustes-card">
+
+        <h3>🎨 Preferencias de visualización</h3>
+
+        <div class="ajustes-bloque">
+
+            <div>
+                <strong>Animaciones</strong>
+
+                <p>
+                    Activa o desactiva las transiciones
+                    del dashboard.
+                </p>
+            </div>
+
+            <label class="switch">
+
+                <input
+                    type="checkbox"
+                    id="ajustesAnimaciones"
+                    checked>
+
+                <span class="slider"></span>
+
+            </label>
+
+        </div>
+
+    </div>
+
+    <div class="dashboard-card ajustes-card">
+
+        <h3>🔔 Notificaciones</h3>
+
+        <div class="ajustes-bloque">
+
+            <div>
+                <strong>Comunicaciones de FightFinder</strong>
+
+                <p>
+                    Guarda tu preferencia para futuras
+                    notificaciones de la plataforma.
+                </p>
+            </div>
+
+            <label class="switch">
+
+                <input
+                    type="checkbox"
+                    id="ajustesNotificaciones">
+
+                <span class="slider"></span>
+
+            </label>
+
+        </div>
+
+    </div>
+
+    <div class="dashboard-card ajustes-card">
+
+        <h3>💾 Almacenamiento</h3>
+
+        <p>
+            Actualmente, la información del gimnasio,
+            las clases y las fotografías se guardan
+            localmente en este navegador.
+        </p>
+
+        <p>
+            Cuando implementemos las cuentas reales,
+            estos datos se almacenarán en el servidor.
+        </p>
+
+    </div>
+
+    <p id="mensajeAjustes"
+       role="status"
+       aria-live="polite"></p>
 
 </section>
     </main>
