@@ -264,21 +264,89 @@ async function mostrarClases() {
 
             informacion.append(titulo, detalle);
 
-            // Botón eliminar provisional
-            const eliminar = document.createElement("button");
+            /* ==================================
+   ELIMINAR CLASE DESDE SUPABASE
+================================== */
 
-            eliminar.type = "button";
-            eliminar.className = "eliminar-clase";
-            eliminar.textContent = "Eliminar";
+const eliminar = document.createElement("button");
 
-            eliminar.addEventListener("click", () => {
+eliminar.type = "button";
+eliminar.className = "eliminar-clase";
+eliminar.textContent = "Eliminar";
 
-                mensajeClase.style.color = "#ffb347";
+eliminar.addEventListener("click", async () => {
 
-                mensajeClase.textContent =
-                    "La eliminación desde Supabase todavía no está habilitada.";
+    // Confirmar eliminación
+    const confirmar = confirm(
+        `¿Seguro que quieres eliminar la clase de ${clase.disciplina} del ${clase.dia}?`
+    );
 
-            });
+    if (!confirmar) {
+        return;
+    }
+
+    // Evitar varios clics
+    eliminar.disabled = true;
+    eliminar.textContent = "Eliminando...";
+
+    try {
+
+        // Obtener gimnasio autenticado
+        const gimnasio = await obtenerGimnasioActual();
+
+        // Eliminar únicamente la clase seleccionada
+        const { data, error } = await supabaseClient
+            .from("clases")
+            .delete()
+            .eq("id", clase.id)
+            .eq("gimnasio_id", gimnasio.id)
+            .select("id");
+
+        if (error) {
+            throw error;
+        }
+
+        // Comprobar que se ha eliminado
+        if (!data || data.length === 0) {
+            throw new Error(
+                "No se ha encontrado la clase o no tienes permiso para eliminarla."
+            );
+        }
+
+        console.log(
+            "✅ Clase eliminada de Supabase:",
+            clase.id
+        );
+
+        // Actualizar la lista desde PostgreSQL
+        await mostrarClases();
+
+        mensajeClase.style.color = "#6cff6c";
+
+        mensajeClase.textContent =
+            "✅ Clase eliminada correctamente.";
+
+    } catch (error) {
+
+        console.error(
+            "Error eliminando clase:",
+            error
+        );
+
+        mensajeClase.style.color = "#ff4d4d";
+
+        mensajeClase.textContent =
+            "❌ No se ha podido eliminar la clase: " +
+            error.message;
+
+    } finally {
+
+        eliminar.disabled = false;
+        eliminar.textContent = "Eliminar";
+
+    }
+
+});
 
             tarjeta.append(informacion, eliminar);
 
