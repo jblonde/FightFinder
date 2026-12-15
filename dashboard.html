@@ -50,8 +50,16 @@
                 </a>
             </li>
 
-
+                
         </ul>
+        <div class="sidebar-logout">
+
+            <button type="button" id="cerrarSesion">
+                <span>🚪</span>
+                <span>Cerrar sesión</span>
+            </button>
+
+        </div>
 
     </aside>
 
@@ -514,9 +522,15 @@
     </main>
 
 </div>
-<link
-    rel="stylesheet"
-    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<!-- Supabase -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+
+<script src="supabase-config.js"></script>
+
+<!-- Protección del dashboard -->
+<script src="auth-guard.js"></script>
+
+<!-- Funcionalidades del dashboard -->
 <script src="dashboard.js"></script>
+
 </body>

@@ -201,15 +201,14 @@ eliminar.addEventListener("click", () => {
 mostrarClases();
 
 /* ==================================
-   INFORMACIÓN DEL GIMNASIO
-   GUARDADO EN LOCALSTORAGE
+   FIGHTFINDER
+   INFORMACIÓN DEL GIMNASIO - SUPABASE
 ================================== */
 
-// Obtener formulario
+// Elementos del formulario
 const formInformacion =
     document.getElementById("formInformacion");
 
-// Obtener mensaje de confirmación
 const mensajeInformacion =
     document.getElementById("mensajeInformacion");
 
@@ -225,38 +224,119 @@ const camposGym = [
     "descripcionGym"
 ];
 
+// Relación entre HTML y PostgreSQL
+const columnasGym = {
+    nombreGym: "nombre",
+    emailGym: "email",
+    telefonoGym: "telefono",
+    webGym: "web",
+    direccionGym: "direccion",
+    ciudadGym: "ciudad",
+    codigoPostalGym: "codigo_postal",
+    descripcionGym: "descripcion"
+};
+
 
 /* ==================================
-   RECUPERAR INFORMACIÓN GUARDADA
+   MOSTRAR MENSAJES
 ================================== */
 
-const informacionGuardada =
-    localStorage.getItem("fightfinder_informacion");
+function mostrarMensajeInformacion(texto, esError = false) {
 
-if (informacionGuardada) {
+    mensajeInformacion.style.color =
+        esError ? "#ff4d4d" : "#6cff6c";
+
+    mensajeInformacion.textContent = texto;
+
+}
+
+
+/* ==================================
+   OBTENER USUARIO AUTENTICADO
+================================== */
+
+async function obtenerUsuarioGym() {
+
+    const { data, error } =
+        await supabaseClient.auth.getUser();
+
+    if (error) {
+        throw error;
+    }
+
+    if (!data.user) {
+        throw new Error(
+            "No hay ninguna sesión activa."
+        );
+    }
+
+    return data.user;
+
+}
+
+
+/* ==================================
+   RECUPERAR INFORMACIÓN DE SUPABASE
+================================== */
+
+async function cargarInformacionGym() {
 
     try {
 
-        const datos = JSON.parse(informacionGuardada);
+        const usuario = await obtenerUsuarioGym();
 
+        const { data, error } = await supabaseClient
+            .from("gimnasios")
+            .select("*")
+            .eq("propietario_id", usuario.id)
+            .maybeSingle();
+
+        if (error) {
+            throw error;
+        }
+
+        // Si todavía no existe un gimnasio
+        if (!data) {
+
+            console.log(
+                "El usuario todavía no tiene gimnasio registrado."
+            );
+
+            return;
+        }
+
+        // Rellenar formulario
         camposGym.forEach(campo => {
 
             const elemento =
                 document.getElementById(campo);
 
-            if (elemento && typeof datos[campo] === "string") {
+            const columna =
+                columnasGym[campo];
 
-                elemento.value = datos[campo];
+            if (elemento) {
+
+                elemento.value =
+                    data[columna] ?? "";
 
             }
 
         });
 
+        console.log(
+            "✅ Información del gimnasio recuperada de Supabase"
+        );
+
     } catch (error) {
 
         console.error(
-            "Error al recuperar la información del gimnasio:",
+            "Error al recuperar el gimnasio:",
             error
+        );
+
+        mostrarMensajeInformacion(
+            "❌ No se ha podido recuperar la información.",
+            true
         );
 
     }
@@ -265,57 +345,117 @@ if (informacionGuardada) {
 
 
 /* ==================================
-   GUARDAR INFORMACIÓN
+   GUARDAR INFORMACIÓN EN SUPABASE
 ================================== */
 
-formInformacion.addEventListener("submit", (e) => {
+formInformacion.addEventListener("submit", async (e) => {
 
     e.preventDefault();
 
-    // Comprobar validación del formulario
     if (!formInformacion.reportValidity()) {
         return;
     }
 
-    const datosGym = {};
+    const botonGuardar =
+        formInformacion.querySelector(
+            'button[type="submit"]'
+        );
 
-    // Recoger valores de todos los campos
-    camposGym.forEach(campo => {
+    if (botonGuardar.disabled) {
+        return;
+    }
 
-        const elemento =
-            document.getElementById(campo);
+    botonGuardar.disabled = true;
+    botonGuardar.textContent = "Guardando...";
 
-        datosGym[campo] = elemento.value.trim();
-
-    });
+    mostrarMensajeInformacion("");
 
     try {
 
-        // Guardar información
-        localStorage.setItem(
-            "fightfinder_informacion",
-            JSON.stringify(datosGym)
+        // Obtener propietario
+        const usuario = await obtenerUsuarioGym();
+
+        // Preparar datos
+        const datosGym = {
+            propietario_id: usuario.id
+        };
+
+        camposGym.forEach(campo => {
+
+            const elemento =
+                document.getElementById(campo);
+
+            const columna =
+                columnasGym[campo];
+
+            datosGym[columna] =
+                elemento.value.trim();
+
+        });
+
+        // Crear o actualizar gimnasio
+        const { data, error } = await supabaseClient
+            .from("gimnasios")
+            .upsert(datosGym, {
+                onConflict: "propietario_id"
+            })
+            .select()
+            .single();
+
+        if (error) {
+            throw error;
+        }
+
+        console.log(
+            "✅ Gimnasio guardado en Supabase:",
+            data.id
         );
 
-        // Mostrar confirmación
-        mensajeInformacion.style.color = "#6cff6c";
+        mostrarMensajeInformacion(
+            "✅ Información del gimnasio guardada correctamente en Supabase."
+        );
 
-        mensajeInformacion.textContent =
-            "✅ Información del gimnasio guardada correctamente.";
+        // Mantener actualizado el nombre en Ajustes
+        const nombreAjustes =
+            document.getElementById("ajustesNombreGym");
+
+        if (nombreAjustes) {
+
+            nombreAjustes.textContent =
+                data.nombre;
+
+        }
 
     } catch (error) {
 
-        mensajeInformacion.style.color = "#ff4d4d";
+        console.error(
+            "Error al guardar gimnasio:",
+            error
+        );
 
-        mensajeInformacion.textContent =
-            "❌ No se ha podido guardar la información.";
+        mostrarMensajeInformacion(
+            "❌ No se ha podido guardar la información: " +
+            error.message,
+            true
+        );
 
-        console.error(error);
+    } finally {
+
+        botonGuardar.disabled = false;
+
+        botonGuardar.textContent =
+            "💾 Guardar información";
 
     }
 
 });
 
+
+/* ==================================
+   INICIALIZAR INFORMACIÓN
+================================== */
+
+cargarInformacionGym();
 /* ==================================
    NAVEGACIÓN DEL DASHBOARD
 ================================== */

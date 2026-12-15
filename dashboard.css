@@ -979,7 +979,70 @@ body.sin-animaciones *::after {
     color: #ff5c00;
 }
 
+/* ==================================
+   CERRAR SESIÓN
+================================== */
 
+.sidebar-logout {
+    margin-top: 30px;
+    padding-top: 20px;
+
+    border-top: 1px solid #292929;
+}
+
+#cerrarSesion {
+    width: 100%;
+
+    display: flex;
+    align-items: center;
+
+    gap: 12px;
+
+    padding: 18px;
+
+    background: transparent;
+    color: #ff7777;
+
+    border: 1px solid transparent;
+    border-radius: 12px;
+
+    font-family: 'Segoe UI', sans-serif;
+    font-size: 1rem;
+    font-weight: 500;
+
+    text-align: left;
+
+    cursor: pointer;
+
+    transition:
+        background 0.3s ease,
+        color 0.3s ease,
+        border-color 0.3s ease;
+}
+
+/* HOVER */
+
+#cerrarSesion:hover {
+    background: rgba(255, 77, 77, 0.12);
+
+    color: #ff5555;
+
+    border-color: rgba(255, 77, 77, 0.25);
+}
+
+/* FOCO */
+
+#cerrarSesion:focus-visible {
+    outline: 2px solid #ff5c00;
+    outline-offset: 3px;
+}
+
+/* DESHABILITADO */
+
+#cerrarSesion:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
 
 
 

@@ -311,6 +311,9 @@ form.addEventListener("submit", async (e) => {
 
                 options: {
 
+                    emailRedirectTo:
+                        "http://127.0.0.1:5500/index.html",
+
                     data: {
                         nombre_gimnasio: nombre
                     }

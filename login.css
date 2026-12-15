@@ -1,0 +1,144 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background: #0b0b0b;
+    color: white;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 24px;
+}
+
+.login-container {
+    width: 100%;
+    max-width: 440px;
+}
+
+.login-card {
+    background: #151515;
+    border: 1px solid #292929;
+    border-radius: 22px;
+
+    padding: 40px;
+}
+
+.login-card h1 {
+    color: #ff5c00;
+    margin-bottom: 30px;
+}
+
+.login-card h2 {
+    font-size: 1.7rem;
+    margin-bottom: 12px;
+}
+
+.login-card p {
+    color: #aaa;
+    line-height: 1.6;
+    margin-bottom: 25px;
+}
+
+#loginForm {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+#loginForm label {
+    font-size: .9rem;
+    font-weight: 600;
+}
+
+#loginForm input {
+    padding: 15px;
+    border: 1px solid #333;
+    border-radius: 12px;
+
+    background: #202020;
+    color: white;
+
+    font-size: 1rem;
+}
+
+#loginForm input:focus {
+    outline: none;
+    border-color: #ff5c00;
+}
+
+#loginBtn {
+    margin-top: 15px;
+    padding: 16px;
+
+    border: none;
+    border-radius: 12px;
+
+    background: #ff5c00;
+    color: white;
+
+    font-size: 1rem;
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+#loginBtn:hover {
+    background: #ff782e;
+}
+
+#loginBtn:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+#loginMessage {
+    margin: 10px 0;
+    font-size: .9rem;
+}
+
+.login-card a {
+    color: #ff5c00;
+    text-decoration: none;
+}
+
+.login-card a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+    .login-card {
+        padding: 25px;
+    }
+}
+
+/* CERRAR SESIÓN */
+
+#cerrarSesion {
+    width: 100%;
+    margin-top: 35px;
+
+    padding: 15px;
+
+    background: #241515;
+    color: #ff7777;
+
+    border: 1px solid #663333;
+    border-radius: 12px;
+
+    font-size: 1rem;
+    cursor: pointer;
+
+    transition: 0.3s;
+}
+
+#cerrarSesion:hover {
+    background: #492020;
+    color: white;
+}
