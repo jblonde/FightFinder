@@ -66,10 +66,10 @@ horaFinSelect.value = "19:30";
 
 
 /* ==================================
-   AÑADIR CLASE
+   AÑADIR CLASE - SUPABASE
 ================================== */
 
-formulario.addEventListener("submit", (e) => {
+formulario.addEventListener("submit", async (e) => {
 
     e.preventDefault();
 
@@ -79,6 +79,7 @@ formulario.addEventListener("submit", (e) => {
     const fin = horaFinSelect.value;
 
     mensajeClase.style.color = "#ff4d4d";
+    mensajeClase.textContent = "";
 
     // Validar horario
     if (inicio >= fin) {
@@ -90,13 +91,15 @@ formulario.addEventListener("submit", (e) => {
     }
 
     // Evitar clases solapadas el mismo día
-    const solapamiento = clases.some(clase =>
+    const solapamiento = clases.some(clase => {
 
-        clase.dia === dia &&
-        inicio < clase.fin &&
-        fin > clase.inicio
+        return (
+            clase.dia === dia &&
+            inicio < clase.fin &&
+            fin > clase.inicio
+        );
 
-    );
+    });
 
     if (solapamiento) {
 
@@ -106,98 +109,209 @@ formulario.addEventListener("submit", (e) => {
         return;
     }
 
-    // Guardar clase en memoria
-// Guardar clase
-clases.push({
-    disciplina,
-    dia,
-    inicio,
-    fin
-});
+    // ==================================
+    // GUARDAR CLASE EN SUPABASE
+    // ==================================
 
-// Guardar en localStorage
-localStorage.setItem(
-    "fightfinder_clases",
-    JSON.stringify(clases)
-);
+    const botonGuardar = formulario.querySelector(
+        'button[type="submit"]'
+    );
 
-    mensajeClase.style.color = "#6cff6c";
-
-    mensajeClase.textContent =
-        `✅ ${disciplina} añadida correctamente: ${dia}, ${inicio} - ${fin}`;
-
-    mostrarClases();
-
-});
-
-
-/* ==================================
-   MOSTRAR CLASES
-================================== */
-
-function mostrarClases() {
-
-    listaClases.innerHTML = "";
-
-    if (clases.length === 0) {
-
-        const vacio = document.createElement("p");
-        vacio.textContent = "Todavía no tienes clases registradas.";
-
-        listaClases.appendChild(vacio);
-
+    if (botonGuardar.disabled) {
         return;
     }
 
-    clases.forEach((clase, index) => {
+    botonGuardar.disabled = true;
+    botonGuardar.textContent = "Guardando...";
 
-        const tarjeta = document.createElement("div");
-        tarjeta.className = "clase-item";
+    try {
 
-        const informacion = document.createElement("div");
+        // Obtener gimnasio autenticado
+        const gimnasio = await obtenerGimnasioActual();
 
-        const titulo = document.createElement("strong");
-        titulo.textContent = `🥊 ${clase.disciplina}`;
+        // Preparar clase
+        const nuevaClase = {
+            gimnasio_id: gimnasio.id,
+            disciplina: disciplina,
+            dia: dia,
+            hora_inicio: inicio,
+            hora_fin: fin
+        };
 
-        const detalle = document.createElement("p");
-        detalle.textContent =
-            `📅 ${clase.dia} | 🕒 ${clase.inicio} - ${clase.fin === "24:00" ? "00:00" : clase.fin}`;
+        // Guardar en PostgreSQL
+        const { data, error } = await supabaseClient
+            .from("clases")
+            .insert(nuevaClase)
+            .select()
+            .single();
 
-        informacion.append(titulo, detalle);
+        if (error) {
+            throw error;
+        }
 
-        const eliminar = document.createElement("button");
+        console.log(
+            "✅ Clase guardada en Supabase:",
+            data
+        );
 
-        eliminar.type = "button";
-        eliminar.className = "eliminar-clase";
-        eliminar.textContent = "Eliminar";
+        mensajeClase.style.color = "#6cff6c";
 
-eliminar.addEventListener("click", () => {
+        mensajeClase.textContent =
+            `✅ ${disciplina} guardada correctamente: ${dia}, ${inicio} - ${fin}`;
+        
+        await mostrarClases();
 
-    // Eliminar del array
-    clases.splice(index, 1);
+        // Todavía no modificamos el array local.
+        // La lectura desde Supabase será el siguiente paso.
 
-    // Actualizar localStorage
-    localStorage.setItem(
-        "fightfinder_clases",
-        JSON.stringify(clases)
-    );
+    } catch (error) {
 
-    // Actualizar pantalla
-    mostrarClases();
+        console.error(
+            "Error guardando clase:",
+            error
+        );
 
-    mensajeClase.textContent = "";
+        mensajeClase.style.color = "#ff4d4d";
+
+        mensajeClase.textContent =
+            "❌ No se ha podido guardar la clase: " +
+            error.message;
+
+    } finally {
+
+        botonGuardar.disabled = false;
+        botonGuardar.textContent = "Guardar clase";
+
+    }
 
 });
+/* ==================================
+   MOSTRAR CLASES DESDE SUPABASE
+================================== */
 
-        tarjeta.append(informacion, eliminar);
+async function mostrarClases() {
 
-        listaClases.appendChild(tarjeta);
+    listaClases.innerHTML = "";
 
-    });
+    const cargando = document.createElement("p");
+    cargando.textContent = "Cargando clases...";
+
+    listaClases.appendChild(cargando);
+
+    try {
+
+        // Obtener gimnasio del usuario autenticado
+        const gimnasio = await obtenerGimnasioActual();
+
+        // Consultar sus clases en Supabase
+        const { data, error } = await supabaseClient
+            .from("clases")
+            .select("*")
+            .eq("gimnasio_id", gimnasio.id)
+            .order("created_at", { ascending: true });
+
+        if (error) {
+            throw error;
+        }
+
+        // Actualizar array utilizado para validar solapamientos
+        clases.length = 0;
+
+        data.forEach(clase => {
+
+            clases.push({
+                id: clase.id,
+                disciplina: clase.disciplina,
+                dia: clase.dia,
+                inicio: clase.hora_inicio.slice(0, 5),
+                fin: clase.hora_fin.slice(0, 5)
+            });
+
+        });
+
+        listaClases.innerHTML = "";
+
+        // Comprobar si existen clases
+        if (clases.length === 0) {
+
+            const vacio = document.createElement("p");
+
+            vacio.textContent =
+                "Todavía no tienes clases registradas.";
+
+            listaClases.appendChild(vacio);
+
+            return;
+        }
+
+        // Mostrar clases recuperadas
+        clases.forEach(clase => {
+
+            const tarjeta = document.createElement("div");
+            tarjeta.className = "clase-item";
+
+            const informacion = document.createElement("div");
+
+            const titulo = document.createElement("strong");
+
+            titulo.textContent =
+                `🥊 ${clase.disciplina}`;
+
+            const detalle = document.createElement("p");
+
+            detalle.textContent =
+                `📅 ${clase.dia} | 🕒 ${clase.inicio} - ${clase.fin}`;
+
+            informacion.append(titulo, detalle);
+
+            // Botón eliminar provisional
+            const eliminar = document.createElement("button");
+
+            eliminar.type = "button";
+            eliminar.className = "eliminar-clase";
+            eliminar.textContent = "Eliminar";
+
+            eliminar.addEventListener("click", () => {
+
+                mensajeClase.style.color = "#ffb347";
+
+                mensajeClase.textContent =
+                    "La eliminación desde Supabase todavía no está habilitada.";
+
+            });
+
+            tarjeta.append(informacion, eliminar);
+
+            listaClases.appendChild(tarjeta);
+
+        });
+
+        console.log(
+            `✅ ${clases.length} clases recuperadas desde Supabase`
+        );
+
+    } catch (error) {
+
+        console.error(
+            "Error recuperando clases:",
+            error
+        );
+
+        listaClases.innerHTML = "";
+
+        const mensajeError = document.createElement("p");
+
+        mensajeError.textContent =
+            "❌ No se han podido cargar las clases.";
+
+        listaClases.appendChild(mensajeError);
+
+    }
 
 }
 
-// Mostrar estado inicial
+
+// Cargar clases al abrir el dashboard
 mostrarClases();
 
 /* ==================================
@@ -1086,9 +1200,7 @@ function cargarAjustes() {
     // Recuperar nombre del gimnasio
     try {
 
-        const datos = JSON.parse(
-            localStorage.getItem("fightfinder_informacion") || "{}"
-        );
+        const clases = [];
 
         ajustesNombreGym.textContent =
             datos.nombreGym || "Sin configurar";
@@ -1189,3 +1301,76 @@ editarInformacionGym.addEventListener("click", () => {
     mostrarSeccion("informacion");
 
 });
+
+/* ==================================
+   FIGHTFINDER - IDENTIFICAR GIMNASIO
+================================== */
+
+async function obtenerGimnasioActual() {
+
+    // Obtener usuario autenticado
+    const { data: authData, error: authError } =
+        await supabaseClient.auth.getUser();
+
+    if (authError) {
+        throw authError;
+    }
+
+    if (!authData.user) {
+        throw new Error("No hay usuario autenticado.");
+    }
+
+    // Buscar gimnasio asociado al usuario
+    const { data: gimnasio, error: gimnasioError } =
+        await supabaseClient
+            .from("gimnasios")
+            .select("id, nombre")
+            .eq("propietario_id", authData.user.id)
+            .maybeSingle();
+
+    if (gimnasioError) {
+        throw gimnasioError;
+    }
+
+    if (!gimnasio) {
+        throw new Error(
+            "Este usuario todavía no tiene un gimnasio registrado."
+        );
+    }
+
+    return gimnasio;
+}
+
+
+/* ==================================
+   COMPROBAR CONEXIÓN
+================================== */
+
+async function comprobarConexionClases() {
+
+    try {
+
+        const gimnasio = await obtenerGimnasioActual();
+
+        console.log(
+            "✅ Gimnasio identificado:",
+            gimnasio.nombre
+        );
+
+        console.log(
+            "✅ ID del gimnasio:",
+            gimnasio.id
+        );
+
+    } catch (error) {
+
+        console.error(
+            "❌ Error identificando el gimnasio:",
+            error.message
+        );
+
+    }
+
+}
+
+comprobarConexionClases();
