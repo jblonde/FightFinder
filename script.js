@@ -225,59 +225,146 @@ function mostrarResultados(lista) {
 const form =
 document.getElementById("registroGym");
 
-form.addEventListener("submit",(e)=>{
+/* ==================================
+   FIGHTFINDER - REGISTRO SUPABASE
+================================== */
 
-    const password =
-    document.getElementById("password").value;
+form.addEventListener("submit", async (e) => {
+
+    e.preventDefault();
+
+    // Obtener campos del formulario
+    const nombre = document.getElementById("nombreRegistro").value.trim();
+
+    const email = document.getElementById("emailRegistro").value.trim();
+
+    const password = document.getElementById("password").value;
 
     const confirmPassword =
-    document.getElementById("confirmPassword").value;
+        document.getElementById("confirmPassword").value;
 
     const mensaje =
-    document.getElementById("passwordMessage");
+        document.getElementById("passwordMessage");
 
+    const registroMessage =
+        document.getElementById("registroMessage");
+
+    const boton =
+        document.getElementById("crearCuentaBtn");
+
+    // Limpiar mensajes anteriores
+    mensaje.textContent = "";
+    registroMessage.textContent = "";
+
+    // Validar contraseña
     const regex =
-    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
+        /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
 
-    if(!regex.test(password)){
+    if (!regex.test(password)) {
 
-        e.preventDefault();
-
-        mensaje.className =
-        "password-error";
+        mensaje.className = "password-error";
 
         mensaje.innerHTML = `
-        ❌ La contraseña debe tener al menos:
-        <br>
-        • 8 caracteres
-        <br>
-        • 1 mayúscula
-        <br>
-        • 1 minúscula
-        <br>
-        • 1 número
+            ❌ La contraseña debe contener:
+            <br>• Mínimo 8 caracteres
+            <br>• Una mayúscula
+            <br>• Una minúscula
+            <br>• Un número
         `;
 
         return;
     }
 
-    if(password !== confirmPassword){
+    // Comprobar coincidencia
+    if (password !== confirmPassword) {
 
-        e.preventDefault();
+        mensaje.className = "password-error";
 
-        mensaje.className =
-        "password-error";
-
-        mensaje.innerHTML =
-        "❌ Las contraseñas no coinciden.";
+        mensaje.textContent =
+            "❌ Las contraseñas no coinciden.";
 
         return;
     }
 
-    mensaje.className =
-    "password-success";
+    // Contraseña válida
+    mensaje.className = "password-success";
 
-    mensaje.innerHTML =
-    "✅ Contraseña válida.";
+    mensaje.textContent = "✅ Contraseña válida.";
+
+    // Evitar envíos duplicados
+    if (boton.disabled) {
+        return;
+    }
+
+    boton.disabled = true;
+    boton.textContent = "Creando cuenta...";
+
+    try {
+
+        // Registrar usuario en Supabase
+        const { data, error } =
+            await supabaseClient.auth.signUp({
+
+                email: email,
+
+                password: password,
+
+                options: {
+
+                    data: {
+                        nombre_gimnasio: nombre
+                    }
+
+                }
+
+            });
+
+        if (error) {
+            throw error;
+        }
+
+        console.log(
+            "Registro procesado por Supabase:",
+            data.user?.id
+        );
+
+        registroMessage.style.color = "#6cff6c";
+
+        if (data.session) {
+
+            registroMessage.textContent =
+                "✅ Cuenta creada. Ya puedes iniciar sesión.";
+
+        } else {
+
+            registroMessage.textContent =
+                "✅ Solicitud de registro procesada. Revisa tu correo electrónico para confirmar la cuenta.";
+
+        }
+
+        // Limpiar únicamente las contraseñas
+        document.getElementById("password").value = "";
+        document.getElementById("confirmPassword").value = "";
+
+    } catch (error) {
+
+        console.error(
+            "Error de registro:",
+            error
+        );
+
+        registroMessage.style.color = "#ff4d4d";
+
+        registroMessage.textContent =
+            "❌ No se ha podido completar el registro: " +
+            error.message;
+
+    } finally {
+
+        // Restaurar botón
+        boton.disabled = false;
+        boton.textContent = "Crear Cuenta";
+
+    }
 
 });

@@ -635,3 +635,23 @@ html{
     color:#6cff6c;
 }
 
+/* MENSAJES DE REGISTRO */
+
+#registroMessage {
+    margin-top: 15px;
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+
+.password-error {
+    color: #ff4d4d;
+}
+
+.password-success {
+    color: #6cff6c;
+}
+
+#crearCuentaBtn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
