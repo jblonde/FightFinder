@@ -711,46 +711,46 @@ mostrarSeccion("informacion");
    MAPA INTERACTIVO DEL GIMNASIO
 ================================== */
 
-const mapaGym = L.map("mapaGym").setView(
-    [41.3874, 2.1686],
-    13
-);
-
+// const mapaGym = L.map("mapaGym").setView(
+//    [41.3874, 2.1686],
+//    13
+//);
+//
 // Cargar mapa
-L.tileLayer(
-    "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
-    {
-        maxZoom: 19,
-        subdomains: "abcd",
-        attribution:
-            '&copy; OpenStreetMap contributors &copy; CARTO'
-    }
-).addTo(mapaGym);
+//L.tileLayer(
+//    "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+//    {
+//        maxZoom: 19,
+//        subdomains: "abcd",
+//        attribution:
+//            '&copy; OpenStreetMap contributors &copy; CARTO'
+//    }
+//).addTo(mapaGym);
 
 // Marcador inicial en Barcelona
-const marcadorGym = L.marker(
-    [41.3874, 2.1686],
-    {
-        draggable: true
-    }
-).addTo(mapaGym);
+//const marcadorGym = L.marker(
+//    [41.3874, 2.1686],
+//    {
+//        draggable: true
+//    }
+//).addTo(mapaGym);
 
 // Corregir dimensiones cuando se muestra la sección
-const enlaceUbicacion = document.querySelector(
-    '[data-section="ubicacion"]'
-);
+//const enlaceUbicacion = document.querySelector(
+//    '[data-section="ubicacion"]'
+//);
 
-if (enlaceUbicacion) {
+//if (enlaceUbicacion) {
 
-    enlaceUbicacion.addEventListener("click", () => {
+//    enlaceUbicacion.addEventListener("click", () => {
 
-        setTimeout(() => {
-            mapaGym.invalidateSize();
-        }, 100);
+//        setTimeout(() => {
+//            mapaGym.invalidateSize();
+//        }, 100);
 
-    });
+//    });
 
-}
+//}
 
 /* ==================================
    GALERÍA DEL GIMNASIO
@@ -1442,3 +1442,175 @@ async function comprobarConexionClases() {
 }
 
 comprobarConexionClases();
+
+/* ==================================
+   FIGHTFINDER - PUBLICACIÓN
+================================== */
+
+const publicarGymBtn =
+    document.getElementById("publicarGym");
+
+console.log("PUBLICACIÓN INICIALIZADA:", publicarGymBtn);
+
+
+const estadoPublicacion =
+    document.getElementById("estadoPublicacion");
+
+const mensajePublicacion =
+    document.getElementById("mensajePublicacion");
+
+let gimnasioPublicado = false;
+
+
+/* ==================================
+   ACTUALIZAR ESTADO VISUAL
+================================== */
+
+function actualizarEstadoPublicacion(publicado) {
+
+    gimnasioPublicado = publicado;
+
+    estadoPublicacion.textContent = publicado
+        ? "🟢 Publicado"
+        : "🔴 No publicado";
+
+    publicarGymBtn.textContent = publicado
+        ? "Retirar publicación"
+        : "Publicar gimnasio";
+
+}
+
+
+/* ==================================
+   CARGAR ESTADO DESDE SUPABASE
+================================== */
+
+async function cargarEstadoPublicacion() {
+
+    try {
+
+        const gimnasio = await obtenerGimnasioActual();
+
+        const { data, error } = await supabaseClient
+            .from("gimnasios")
+            .select("publicado")
+            .eq("id", gimnasio.id)
+            .single();
+
+        if (error) throw error;
+
+        actualizarEstadoPublicacion(data.publicado);
+
+    } catch (error) {
+
+        console.error(error);
+
+        mensajePublicacion.textContent =
+            "No se ha podido cargar el estado de publicación.";
+
+    }
+
+}
+
+
+/* ==================================
+   PUBLICAR / RETIRAR GIMNASIO
+================================== */
+
+publicarGymBtn.addEventListener("click", async () => {
+   
+    console.log("🚀 INICIANDO PUBLICACIÓN");
+
+    publicarGymBtn.disabled = true;
+    mensajePublicacion.textContent = "";
+
+    try {
+
+        const gimnasio = await obtenerGimnasioActual();
+
+        const nuevoEstado = !gimnasioPublicado;
+
+        // Comprobar requisitos antes de publicar
+        if (nuevoEstado) {
+
+            const { data: info, error: errorInfo } =
+                await supabaseClient
+                    .from("gimnasios")
+                    .select("nombre, direccion, ciudad")
+                    .eq("id", gimnasio.id)
+                    .single();
+
+            if (errorInfo) throw errorInfo;
+
+            if (
+                !info.nombre?.trim() ||
+                !info.direccion?.trim() ||
+                !info.ciudad?.trim()
+            ) {
+                throw new Error(
+                    "Completa el nombre, la dirección y la ciudad."
+                );
+            }
+
+            const { count, error: errorClases } =
+                await supabaseClient
+                    .from("clases")
+                    .select("id", {
+                        count: "exact",
+                        head: true
+                    })
+                    .eq("gimnasio_id", gimnasio.id);
+
+            if (errorClases) throw errorClases;
+
+            if (!count) {
+                throw new Error(
+                    "Debes registrar al menos una clase antes de publicar."
+                );
+            }
+
+        }
+
+        // Actualizar publicación
+        const { data, error } = await supabaseClient
+            .from("gimnasios")
+            .update({
+                publicado: nuevoEstado
+            })
+            .eq("id", gimnasio.id)
+            .select("publicado")
+            .single();
+
+        if (error) throw error;
+
+        actualizarEstadoPublicacion(data.publicado);
+
+        mensajePublicacion.style.color = "#6cff6c";
+
+        mensajePublicacion.textContent = data.publicado
+            ? "✅ Tu gimnasio ya está publicado."
+            : "✅ Tu gimnasio ha dejado de estar publicado.";
+
+    } catch (error) {
+
+        mensajePublicacion.style.color = "#ff4d4d";
+
+        mensajePublicacion.textContent =
+            "❌ " + error.message;
+
+        console.error(error);
+
+    } finally {
+
+        publicarGymBtn.disabled = false;
+
+    }
+
+});
+
+
+/* ==================================
+   INICIALIZAR PUBLICACIÓN
+================================== */
+
+cargarEstadoPublicacion();

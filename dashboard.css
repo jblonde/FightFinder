@@ -1044,6 +1044,68 @@ body.sin-animaciones *::after {
     cursor: not-allowed;
 }
 
+/* ==================================
+   PUBLICACIÓN DEL GIMNASIO
+================================== */
+
+.publicacion-gym {
+    margin-top: 40px;
+    padding-top: 30px;
+    border-top: 1px solid #333;
+}
+
+.publicacion-gym h3 {
+    margin-bottom: 15px;
+    color: #ff5c00;
+}
+
+.publicacion-gym p {
+    color: #aaa;
+    margin-bottom: 20px;
+}
+
+.publicacion-estado {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+
+    padding: 20px;
+    background: #1b1b1b;
+    border-radius: 14px;
+}
+
+#estadoPublicacion {
+    font-weight: 600;
+    font-size: 1rem;
+}
+
+#publicarGym {
+    padding: 14px 22px;
+    background: #ff5c00;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    transition: background 0.3s;
+}
+
+#publicarGym:hover {
+    background: #ff782e;
+}
+
+#publicarGym:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+#mensajePublicacion {
+    margin-top: 15px;
+    font-size: 0.9rem;
+}
+
 
 
 
