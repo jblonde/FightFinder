@@ -1,0 +1,14 @@
+# Configuración local de Geoapify
+geoapify-config.js
+
+# Archivos de entorno
+.env
+.env.local
+.env.*.local
+
+# Dependencias
+node_modules/
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db

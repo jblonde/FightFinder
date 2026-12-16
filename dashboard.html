@@ -1,6 +1,27 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>FightFinder | Dashboard</title>
+
+    <!-- CSS del Dashboard -->
+    <link rel="stylesheet" href="dashboard.css">
+
+    <!-- CSS de Leaflet -->
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+</head>
+
 <body>
 
-<link rel="stylesheet" href="dashboard.css">
 <div class="dashboard">
 
 
@@ -88,10 +109,8 @@
         </p>
 
         <div class="mapa-container">
-
-        <div id="mapaGym"></div>
-
-</div>
+            <div id="mapaGym"></div>
+        </div>
 
     </div>
 
@@ -551,15 +570,27 @@
     </main>
 
 </div>
+</main>
+
+</div>
+
+<!-- Leaflet -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
 <!-- Supabase -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 
 <script src="supabase-config.js"></script>
 
-<!-- Protección del dashboard -->
 <script src="auth-guard.js"></script>
 
-<!-- Funcionalidades del dashboard -->
 <script src="dashboard.js"></script>
+
+<script src="geoapify-config.js"></script>
+<script src="mapa.js"></script>
+
+</body>
+
+</html>
 
 </body>
