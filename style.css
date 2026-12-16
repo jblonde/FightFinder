@@ -655,3 +655,41 @@ html{
     opacity: 0.6;
     cursor: not-allowed;
 }
+
+/* ==================================
+   BOTÓN BUSCAR GIMNASIOS
+================================== */
+
+#buscarBtn {
+    width: 85%;
+    max-width: 300px;
+
+    display: block;
+    align-self: center;
+
+    padding: 16px 24px;
+
+    border: none;
+    border-radius: 14px;
+
+    background: #ff5c00;
+    color: white;
+
+    font-size: 1rem;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: 0.3s ease;
+}
+
+#buscarBtn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0 20px rgba(255, 92, 0, 0.4);
+}
+
+#buscarBtn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+    transform: none;
+}

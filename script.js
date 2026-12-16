@@ -91,128 +91,233 @@ button.addEventListener('mouseleave', () => {
 
 });
 
+/* ==================================
+   FIGHTFINDER - BUSCADOR SUPABASE
+================================== */
 
-/* ==========================
-   DATOS DEMO
-========================== */
+const btn = document.getElementById("buscarBtn");
 
-const gimnasios = [
+const contenedor = document.getElementById("resultados-container");
 
-    {
-        nombre: "MuayFit Barcelona",
-        ciudad: "Barcelona",
-        disciplina: "Muay Thai",
-        horario: "Tarde"
+
+/* ==================================
+   FRANJAS HORARIAS
+================================== */
+
+const franjasHorarias = {
+
+    "Mañana": {
+        inicio: "06:00",
+        fin: "12:00"
     },
 
-    {
-        nombre: "Fight Club BCN",
-        ciudad: "Barcelona",
-        disciplina: "MMA",
-        horario: "Noche"
+    "Tarde": {
+        inicio: "12:00",
+        fin: "20:00"
     },
 
-    {
-        nombre: "Barcelona BJJ Academy",
-        ciudad: "Barcelona",
-        disciplina: "BJJ",
-        horario: "Tarde"
-    },
-
-    {
-        nombre: "Elite Boxing Madrid",
-        ciudad: "Madrid",
-        disciplina: "Boxeo",
-        horario: "Mañana"
-    },
-
-    {
-        nombre: "Valencia Kickboxing Center",
-        ciudad: "Valencia",
-        disciplina: "KickBoxing",
-        horario: "Noche"
-    },
-
-    {
-        nombre: "Judo Catalunya",
-        ciudad: "Barcelona",
-        disciplina: "Judo",
-        horario: "Tarde"
+    "Noche": {
+        inicio: "20:00",
+        fin: "24:00"
     }
 
-];
+};
 
 
-/* ==========================
-   BUSCADOR
-========================== */
+/* ==================================
+   NORMALIZAR TEXTOS
+================================== */
 
-const btn =
-document.getElementById("buscarBtn");
+function normalizarTexto(texto) {
 
-btn.addEventListener("click", () => {
+    return String(texto || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .trim()
+        .toLowerCase();
 
-    const ciudad =
-    document.getElementById("ciudad").value;
+}
 
-    const disciplina =
-    document.getElementById("disciplina").value;
 
-    const horario =
-    document.getElementById("horario").value;
+/* ==================================
+   COMPROBAR HORARIO
+================================== */
 
-    const resultados = gimnasios.filter(gimnasio =>
+function horarioCompatible(clase, franja) {
 
-        gimnasio.ciudad === ciudad &&
-        gimnasio.disciplina === disciplina &&
-        gimnasio.horario === horario
+    const horario = franjasHorarias[franja];
 
+    if (!horario) {
+        return false;
+    }
+
+    const inicioClase = clase.hora_inicio.slice(0, 5);
+    const finClase = clase.hora_fin.slice(0, 5);
+
+    // Comprobar si existe solapamiento
+    return (
+        inicioClase < horario.fin &&
+        finClase > horario.inicio
     );
 
-    mostrarResultados(resultados);
+}
+
+
+/* ==================================
+   BUSCAR GIMNASIOS
+================================== */
+
+btn.addEventListener("click", async () => {
+
+    const ciudad =
+        document.getElementById("ciudad").value;
+
+    const disciplina =
+        document.getElementById("disciplina").value;
+
+    const horario =
+        document.getElementById("horario").value;
+
+    // Evitar búsquedas duplicadas
+    btn.disabled = true;
+    btn.textContent = "Buscando gimnasios...";
+
+    contenedor.innerHTML = "";
+
+    const cargando = document.createElement("p");
+    cargando.textContent = "🔎 Buscando gimnasios...";
+
+    contenedor.appendChild(cargando);
+
+    try {
+
+        // Consultar gimnasios publicados
+        const { data, error } = await supabaseClient
+            .rpc("buscar_gimnasios_publicos");
+
+        if (error) {
+            throw error;
+        }
+
+        // Filtrar resultados
+        const resultados = (data || []).filter(gimnasio => {
+
+            const coincideCiudad =
+                normalizarTexto(gimnasio.ciudad) ===
+                normalizarTexto(ciudad);
+
+            const coincideDisciplina =
+                normalizarTexto(gimnasio.disciplina) ===
+                normalizarTexto(disciplina);
+
+            const coincideHorario =
+                horarioCompatible(gimnasio, horario);
+
+            return (
+                coincideCiudad &&
+                coincideDisciplina &&
+                coincideHorario
+            );
+
+        });
+
+        // Mostrar gimnasios encontrados
+            mostrarResultados(resultados);
+
+        // Desplazamiento suave hasta los resultados
+                contenedor.scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+                });
+
+    } catch (error) {
+
+        console.error(
+            "Error buscando gimnasios:",
+            error
+        );
+
+        contenedor.innerHTML = "";
+
+        const mensajeError = document.createElement("p");
+
+        mensajeError.textContent =
+            "❌ No se ha podido realizar la búsqueda. Inténtalo de nuevo.";
+
+        contenedor.appendChild(mensajeError);
+            contenedor.scrollIntoView({
+                behavior: "smooth",
+                block: "center"
+            });
+
+    } finally {
+
+        btn.disabled = false;
+        btn.textContent = "Buscar Gimnasios";
+
+    }
 
 });
 
 
-/* ==========================
-   PINTAR RESULTADOS
-========================== */
+/* ==================================
+   MOSTRAR RESULTADOS
+================================== */
 
 function mostrarResultados(lista) {
-
-    const contenedor =
-    document.getElementById("resultados-container");
 
     contenedor.innerHTML = "";
 
     if (lista.length === 0) {
 
-        contenedor.innerHTML = `
-            <p>
-                No hemos encontrado gimnasios para esa búsqueda.
-            </p>
-        `;
+        const mensaje = document.createElement("p");
+
+        mensaje.textContent =
+            "No hemos encontrado gimnasios para esa búsqueda.";
+
+        contenedor.appendChild(mensaje);
 
         return;
     }
 
     lista.forEach(gimnasio => {
 
-        contenedor.innerHTML += `
+        // Tarjeta
+        const tarjeta = document.createElement("div");
+        tarjeta.className = "resultado-card";
 
-            <div class="resultado-card">
+        // Nombre
+        const nombre = document.createElement("h3");
+        nombre.textContent = gimnasio.nombre;
 
-                <h3>${gimnasio.nombre}</h3>
+        // Ciudad
+        const ciudad = document.createElement("p");
+        ciudad.textContent = `📍 ${gimnasio.ciudad}`;
 
-                <p>📍 ${gimnasio.ciudad}</p>
+        // Disciplina
+        const disciplina = document.createElement("p");
+        disciplina.textContent = `🥊 ${gimnasio.disciplina}`;
 
-                <p>🥊 ${gimnasio.disciplina}</p>
+        // Día
+        const dia = document.createElement("p");
+        dia.textContent = `📅 ${gimnasio.dia}`;
 
-                <p>🕒 ${gimnasio.horario}</p>
+        // Horario real
+        const horario = document.createElement("p");
 
-            </div>
+        horario.textContent =
+            `🕒 ${gimnasio.hora_inicio.slice(0, 5)} - ` +
+            `${gimnasio.hora_fin.slice(0, 5)}`;
 
-        `;
+        tarjeta.append(
+            nombre,
+            ciudad,
+            disciplina,
+            dia,
+            horario
+        );
+
+        contenedor.appendChild(tarjeta);
 
     });
 
