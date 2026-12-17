@@ -1130,6 +1130,35 @@ body.sin-animaciones *::after {
     z-index: 1;
 }
 
+/* SELECTOR DE PROVINCIA */
+
+#ciudadGym {
+    width: 100%;
+
+    padding: 15px;
+
+    background: #1b1b1b;
+    color: white;
+
+    border: 1px solid #333;
+    border-radius: 12px;
+
+    font-family: 'Segoe UI', sans-serif;
+    font-size: 1rem;
+
+    cursor: pointer;
+}
+
+#ciudadGym:focus {
+    outline: none;
+    border-color: #ff5c00;
+}
+
+#ciudadGym option {
+    background: #1b1b1b;
+    color: white;
+}
+
 
 
 
