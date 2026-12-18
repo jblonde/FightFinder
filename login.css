@@ -5,9 +5,28 @@
     font-family: 'Segoe UI', sans-serif;
 }
 
+/* ==================================
+   FONDO LOGIN FIGHTFINDER
+================================== */
+
 body {
     min-height: 100vh;
-    background: #0b0b0b;
+
+    background-color: #0b0b0b;
+
+    background-image:
+        linear-gradient(
+            90deg,
+            rgba(11, 11, 11, 0.65) 0%,
+            rgba(11, 11, 11, 0.35) 50%,
+            rgba(11, 11, 11, 0.15) 100%
+        ),
+        url("images/login-bg.png");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
     color: white;
 
     display: flex;
@@ -142,3 +161,104 @@ body {
     background: #492020;
     color: white;
 }
+
+.login-card {
+    background: #151515;
+    border: 1px solid #292929;
+    border-radius: 22px;
+
+    padding: 40px;
+}
+/* ==================================
+   TARJETA LOGIN
+================================== */
+
+.login-card {
+    background: rgba(15, 15, 15, 0.88);
+
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+
+    border: 1px solid rgba(255, 92, 0, 0.18);
+
+    border-radius: 22px;
+
+    padding: 40px;
+
+    box-shadow:
+        0 20px 60px rgba(0, 0, 0, 0.5),
+        0 0 35px rgba(255, 92, 0, 0.08);
+}
+/* ==================================
+   ANIMACIÓN ENTRADA LOGIN
+================================== */
+
+.login-card {
+    animation: loginAppear 0.7s ease-out both;
+}
+
+@keyframes loginAppear {
+
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ACCESIBILIDAD */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .login-card {
+        animation: none;
+    }
+
+}
+/* ==================================
+   LOGIN RESPONSIVE
+================================== */
+
+@media (max-width: 768px) {
+
+    body {
+        background-position: 65% center;
+    }
+
+    .login-container {
+        width: 100%;
+        max-width: 440px;
+    }
+
+    .login-card {
+        padding: 30px 24px;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .login-card {
+        padding: 25px 20px;
+    }
+
+    .login-card h1 {
+        font-size: 1.8rem;
+    }
+
+}
+/* AJUSTE VISUAL LOGIN */
+
+@media (min-width: 900px) {
+
+    .login-container {
+        transform: translateX(-60px);
+    }
+
+}
+
+
