@@ -131,11 +131,7 @@ Las políticas RLS restringen la gestión de registros al propietario. La consul
 - [ ] Permitir filtros por día y hora exacta.
 - [ ] Crear fichas públicas completas y agrupar las clases de un mismo gimnasio.
 - [ ] Migrar la galería desde IndexedDB a almacenamiento remoto asociado a cada cuenta, por ejemplo Supabase Storage.
-- [ ] Reforzar en PostgreSQL la validación de publicación y los solapamientos de clases.
-- [ ] Revisar permisos, privacidad, límites de APIs y autenticación para producción.
-- [ ] Reactivar y configurar adecuadamente la confirmación de correo antes del lanzamiento.
 - [ ] Añadir migraciones SQL y documentación de despliegue reproducible.
-- [ ] Probar accesibilidad, responsive y comportamiento con múltiples gimnasios.
 
 ## ⚠️ Limitaciones de la beta
 
